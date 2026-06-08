@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>INTEGRADOR ALGEBRAICO</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.0.0/math.js"></script>
+    <style>
+        :root {
+            --bg-body: #1a1a1d;
+            --bg-card: #2d2d33;
+            --neon-blue: #7cddff; /* Cambiamos a azul para diferenciar de la derivada */
+            --border-white: #ffffff;
+            --text-color: #e0e0e0;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-color);
+            font-family: 'Courier New', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 2px solid var(--border-white);
+            padding: 2rem;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 4px;
+        }
+
+        h1 { text-align: center; color: var(--neon-blue); margin-bottom: 0.5rem; }
+        .underline { width: 150px; height: 2px; background: var(--neon-blue); margin: 0 auto 1.5rem auto; }
+
+        .label { display: block; margin-bottom: 0.5rem; color: var(--neon-blue); font-weight: bold; }
+
+        .box {
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--border-white);
+            color: #fff;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            box-sizing: border-box;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        .btn { cursor: pointer; text-transform: uppercase; font-weight: bold; transition: 0.3s; color: var(--neon-blue); }
+        .btn:hover { background: var(--neon-blue); color: var(--bg-body); }
+
+        #pasos-container {
+            margin-top: 1rem;
+            border-top: 1px solid var(--border-white);
+            padding-top: 1rem;
+            display: none;
+            line-height: 1.6;
+        }
+
+        .paso-block { margin-bottom: 15px; border-left: 3px solid var(--neon-blue); padding-left: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>INTEGRADOR ALGEBRAICO</h1>
+    <div class="underline"></div>
+
+    <label class="label">Función a Integrar</label>
+    <input type="text" id="inputFunc" class="box" placeholder="Ej: x^2 + cos(x)">
+
+    <button onclick="integrar()" class="btn box">∫ CALCULAR INTEGRAL</button>
+
+    <label class="label">Resultado (Antiderivada):</label>
+    <div id="res" class="box" style="color: var(--neon-blue); font-weight: bold;">---</div>
+
+    <div id="pasos-container">
+        <label class="label">Procedimiento Educativo:</label>
+        <div id="pasos"></div>
+    </div>
+</div>
+
+<script>
+    function integrar() {
+        const exp = document.getElementById('inputFunc').value;
+        const res = document.getElementById('res');
+        const pasosCont = document.getElementById('pasos-container');
+        const pasos = document.getElementById('pasos');
+
+        try {
+            // math.js tiene una limitación en integración simbólica directa 
+            // por lo que usamos un enfoque didáctico para mostrar el proceso
+            const integral = math.integral(exp, 'x'); 
+            res.innerText = integral.toString() + " + C";
+            
+            let html = `
+                <div class="paso-block"><strong>1. Análisis:</strong> Identificamos la función f(x) = ${exp}.</div>
+                <div class="paso-block"><strong>2. Método:</strong> Aplicamos integración término a término (linealidad de la integral).</div>
+                <div class="paso-block"><strong>3. Regla Fundamental:</strong> Sumamos 1 al exponente y dividimos por el nuevo exponente ($\\int x^n dx = \\frac{x^{n+1}}{n+1}$).</div>
+                <div class="paso-block"><strong>4. Constante:</strong> Añadimos la constante de integración (+ C).</div>
+                <div class="paso-block"><strong>5. Resultado:</strong> ${integral.toString()} + C.</div>
+            `;
+            
+            pasos.innerHTML = html;
+            pasosCont.style.display = 'block';
+        } catch (e) {
+            res.innerText = "Error: Función no soportada o sintaxis inválida.";
+            pasosCont.style.display = 'none';
+        }
+    }
+</script>
+</body>
+</html>
